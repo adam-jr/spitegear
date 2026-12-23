@@ -18,38 +18,67 @@ defmodule Spitegear.MessageTemplates do
 
   def default_template(:kind_reminder_0),
     do:
-      "General <%{player_slack}>, your troops await orders in <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats> 🎖️"
+      "Fly, you fool! <%{player_slack}> <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats> 🎖️"
 
   def default_template(:kind_reminder_1),
     do:
-      "<%{player_slack}> the front lines are stalled. your move. <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats>"
+      "<%{player_slack}> All we have to decide is what to do with the time that is given us. <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats>"
 
   def default_template(:kind_reminder_2),
     do:
-      "<%{player_slack}> insubordination noted. take your turn. <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats>"
+      "<%{player_slack}> Alright then, keep your secrets <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats>"
 
   def default_template(:kind_reminder_3),
     do:
-      "<%{player_slack}> desertion is punishable by... well, more reminders. <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats>"
+      "Let us be done with it! Come on, Mr. <%{player_slack}>! I can't carry it for you, but I can carry you! <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats>"
 
   def default_template(:kind_reminder_4),
     do:
-      "<%{player_slack}> court martial pending <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats> ⚖️"
+      "<%{player_slack}> Death! Death! Death!\nForth Eorlingas! <%{game_url}|🗺️ %{game_name}> · <%{spitegear_url}|📊 Live game stats> ⚖️"
 
   def default_template(:player_moving),
-    do: "%{player_handle} is taking their turn! 👀"
+    do: "%{player_handle} is continuing his journey..."
 
   def default_template(:player_died),
-    do: "<%{player_slack}> died in <%{game_url}|🗺️ %{game_name}>"
+    do: "<%{player_slack}> was felled in <%{game_url}|🗺️ %{game_name}>"
 
   def default_template(:game_winners),
-    do: "%{players_slack} won <%{game_url}|🗺️ %{game_name}>, huzzah! :tada: <!channel>"
+    do: "%{players_slack} won <%{game_url}|🗺️ %{game_name}> :tada: <!channel>"
 
   def default_template(:game_winners_gif),
-    do: "https://media.giphy.com/media/a0h7sAqON67nO/giphy.gif"
+    do:
+      "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdDd1enhkZmtqdm1hajc5dm1xdm9kMXZsbG1qMGR0cjg3bm94eGE1aiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/zCME2Cd20Czvy/giphy.gif"
 
   def default_template(:round_complete),
     do: "⚔️ Round %{round} complete — round %{next_round} begins! <%{game_url}|🗺️ %{game_name}>"
+
+  # --- Default senders ---
+
+  @ring_icon_url "https://i1.sndcdn.com/artworks-000129812104-flg1q9-t500x500.jpg"
+
+  # Keys (or fields) not listed here use `Spitegear.Slack.API.default_sender/0`.
+  @default_senders %{
+    "next_turn" => %{icon_url: @ring_icon_url},
+    "kind_reminder_0" => %{icon_url: @ring_icon_url},
+    "kind_reminder_1" => %{icon_url: @ring_icon_url},
+    "kind_reminder_2" => %{
+      name: "Mr. Frodo",
+      icon_url: "https://images.meme-arsenal.com/9b4cfb1c00ad7712f5cebe9aced114e8.jpg"
+    },
+    "kind_reminder_3" => %{
+      name: "Sam",
+      icon_url:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS66sjBiDSgmVmNtqR609tAwiCl180GgPsUlLqDk1Nbr6UKTk3WgzZkiyD2&s=10"
+    },
+    "kind_reminder_4" => %{
+      name: "Theoden",
+      icon_url:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-v1ivqKAWcvXJzJeB6wAVg8Dd8-lJs-lwJMRzxVqoC0845nzbR-BkMgM6&s=10"
+    }
+  }
+
+  def default_sender(key),
+    do: Map.merge(API.default_sender(), Map.get(@default_senders, to_string(key), %{}))
 
   def available_vars(:next_turn),
     do:
@@ -260,12 +289,12 @@ defmodule Spitegear.MessageTemplates do
   @doc """
   Returns the Slack sender (`%{name:, icon_url:}`) to post `key`'s messages
   with — a game-specific override if set, else the global override, else
-  `Spitegear.Slack.API.default_sender/0`.
+  `default_sender/1`.
   """
   def get_sender(key, game_id) do
     key = to_string(key)
     row = fetch(key, game_id) || fetch(key, nil)
-    default = API.default_sender()
+    default = default_sender(key)
 
     %{
       name: (row && nilify(row.sender_name)) || default.name,

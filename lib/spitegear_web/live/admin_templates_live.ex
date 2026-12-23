@@ -224,7 +224,7 @@ defmodule SpitegearWeb.AdminTemplatesLive do
                   type="text"
                   name="sender_name"
                   value={active && active.sender_name}
-                  placeholder={"Sender name (default: #{Spitegear.Slack.API.default_sender().name})"}
+                  placeholder={"Sender name (default: #{MessageTemplates.default_sender(key).name})"}
                   class="flex-1 text-sm border border-gray-300 rounded p-1.5"
                 />
                 <input

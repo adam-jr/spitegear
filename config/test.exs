@@ -22,6 +22,10 @@ config :spitegear, Spitegear.Mailer, adapter: Swoosh.Adapters.Test
 config :swoosh, :api_client, false
 
 config :spitegear, :post_to_slack, false
+config :spitegear, :poll_slack_for_games, false
+
+# Route Slack channel reads to a Req.Test stub instead of slack.com
+config :spitegear, :slack_read_req_options, plug: {Req.Test, Spitegear.Slack.API}, retry: false
 
 # Route game log fetches to a Req.Test stub instead of wargear.net
 config :spitegear, :log_snapshot_req_options,

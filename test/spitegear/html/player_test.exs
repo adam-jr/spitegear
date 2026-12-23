@@ -38,6 +38,13 @@ defmodule Spitegear.HTML.PlayerTest do
   end
 
   describe "from_table_row/1" do
+    test "falls back to the wargear name for an unknown player" do
+      cells = for _ <- 1..9, do: {"td", [], [{"a", [], ["Somebody New"]}]}
+
+      assert %Player{name: "Somebody New", slack_name: "Somebody New"} =
+               Player.from_table_row({"tr", [], cells})
+    end
+
     test "parses player name", %{hesh: player} do
       assert player.name == "Hesh"
     end

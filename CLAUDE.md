@@ -28,7 +28,8 @@ A Phoenix/Elixir bot that monitors board games on wargear.net and sends Slack no
 1. `Spitegear.Repo` starts the Postgres connection pool.
 2. A one-shot `Task` calls `Spitegear.Games.resume_games/0`, which queries for all games where `finished IS NULL` and starts a `GamePoller` + `GameManager` pair for each.
 3. `Spitegear.Worker.SlackMessenger` (GenServer) subscribes to the `"slack_messages"` PubSub topic and forwards messages to the Slack API.
-4. `Spitegear.Logger.SlackErrorHandler` is added to the Erlang logger and posts `:error`-level log events to Slack.
+4. `Spitegear.Worker.SlackGamePoller` watches the `:spitegear` Slack channel for new game links (off in dev/test via `:poll_slack_for_games`).
+5. `Spitegear.Logger.SlackErrorHandler` is added to the Erlang logger and posts `:error`-level log events to Slack.
 
 **Per-game worker pair** (two GenServers per game, both supervised under `GameSupervisor` (DynamicSupervisor)):
 
@@ -56,7 +57,8 @@ Fogged games use `infer_deaths_from_skip` (detects eliminations from skipped pos
 - `ViewScreen.get_game` auto-recovers from expired sessions by detecting `login_required=1`, calling `Login.refresh_cookie()`, and retrying once.
 
 **Slack integration:**
-- Incoming events arrive at `POST /api/slack/events`. A wargear.net game URL in a message triggers a new `GamePoller`/`GameManager` pair.
+- `Worker.SlackGamePoller` reads the last 2 days of channel messages every minute. A `wargear.net/games/join/<id>` link from a person starts a new game via `Games.track_new_game/1`, which skips games already in the DB.
+- `POST /api/slack/events` does the same for pushed Slack events.
 - Outbound messages go through `Spitegear.PubSub.msg/2` → PubSub → `SlackMessenger` → `Slack.API`.
 - Message text templates are in `Slack.Message`; the DB-editable versions are in `MessageTemplates` / `message_templates` table.
 

@@ -290,6 +290,31 @@ defmodule Spitegear.Games do
   end
 
   @doc """
+  Adds `game_id`, starts its workers and announces it in Slack.
+
+  Returns `:already_tracked`, doing nothing, if the game is already in the
+  database. That includes finished games and games stopped by hand. Safe to
+  call from several processes at once: only one of them starts the game.
+  """
+  @spec track_new_game(game_id(), (game_id() -> term())) ::
+          :started | :already_tracked | {:error, Ecto.Changeset.t()}
+  def track_new_game(game_id, start \\ &start_game/1) do
+    case add_game(game_id) do
+      # An insert skipped by `on_conflict: :nothing` comes back without an id.
+      {:ok, %Game{id: nil}} ->
+        :already_tracked
+
+      {:ok, _game} ->
+        start.(game_id)
+        Spitegear.PubSub.msg(:spitegear, "Starting game ##{game_id}")
+        :started
+
+      {:error, changeset} ->
+        {:error, changeset}
+    end
+  end
+
+  @doc """
   Starts both a `GamePoller` and a `GameManager` for `game_id`.
 
   Pass `total_fog: true` to start the poller in total fog mode, where it

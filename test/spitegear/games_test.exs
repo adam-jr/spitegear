@@ -21,6 +21,26 @@ defmodule Spitegear.GamesTest do
     }
   end
 
+  describe "track_new_game/2" do
+    test "adds and starts a game the first time only" do
+      test_pid = self()
+      start = &send(test_pid, {:started, &1})
+
+      assert :started = Games.track_new_game("81559140", start)
+      assert %Game{} = Games.get_game("81559140")
+      assert_received {:started, "81559140"}
+
+      assert :already_tracked = Games.track_new_game("81559140", start)
+      refute_received {:started, _}
+    end
+
+    test "does not restart a finished game" do
+      {:ok, _} = Games.upsert_game(build_view_screen(game_id: "5", finished: "2024-06-01"))
+
+      assert :already_tracked = Games.track_new_game("5", fn _ -> flunk("restarted") end)
+    end
+  end
+
   describe "list_active_games/0" do
     test "returns only games with nil finished" do
       {:ok, _} = Games.upsert_game(build_view_screen(game_id: "1"))

@@ -45,7 +45,8 @@ defmodule Spitegear.HTML.Player do
   """
   def from_table_row(tr) do
     name = player_name(tr)
-    player = Enum.find(@players, &(&1.name == name))
+    # Fall back to the wargear name for players without a known Slack handle.
+    player = from_name(name) || %{name: name, slack_name: name}
     player = struct(__MODULE__, player)
 
     %{

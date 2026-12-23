@@ -138,17 +138,19 @@ defmodule Spitegear.Slack.API do
     end
   end
 
-  def new_messages(channel, timestamp \\ nil)
+  @doc """
+  Reads up to 200 messages from `channel`, optionally only those newer than
+  `oldest` (a Unix timestamp in seconds).
+  """
+  def new_messages(channel, oldest \\ nil) do
+    params = %{channel: channel_id(channel), limit: 200}
+    params = if oldest, do: Map.put(params, :oldest, oldest), else: params
 
-  def new_messages(channel, nil) do
-    Req.get(url(:read_channel), headers: headers(), params: %{channel: channel_id(channel)})
-  end
+    opts =
+      [headers: headers(), params: params] ++
+        Application.get_env(:spitegear, :slack_read_req_options, [])
 
-  def new_messages(channel, timestamp) do
-    Req.get(url(:read_channel),
-      headers: headers(),
-      params: %{channel: channel_id(channel), oldest: timestamp}
-    )
+    Req.get(url(:read_channel), opts)
   end
 
   defp channel_id(channel) do

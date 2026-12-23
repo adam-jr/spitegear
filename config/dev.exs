@@ -81,5 +81,6 @@ config :phoenix_live_view, :debug_heex_annotations, true
 config :swoosh, :api_client, false
 
 config :spitegear, :post_to_slack, false
+config :spitegear, :poll_slack_for_games, false
 
 if File.exists?("config/dev.secret.exs"), do: import_config("dev.secret.exs")

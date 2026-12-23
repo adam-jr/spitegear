@@ -76,7 +76,7 @@ defmodule Spitegear.Wargear.HTTP.LogSnapshot do
         headers: [{"Cookie", wargear_cookie()}],
         receive_timeout: 30_000,
         decode_body: false
-      ] ++ Proxy.req_options()
+      ] ++ Proxy.req_options() ++ Application.get_env(:spitegear, :log_snapshot_req_options, [])
 
     case Req.get(url, opts) do
       {:ok, %{body: body}} -> check_session(body, game_id, retried)

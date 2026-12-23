@@ -17,7 +17,6 @@ defmodule Spitegear.Worker.GameManager do
   alias Spitegear.GameLog.Processor
   alias Spitegear.Games
   alias Spitegear.LiveGameState
-  alias Spitegear.Wargear.HTTP.LogSnapshot
 
   require Logger
 
@@ -108,14 +107,23 @@ defmodule Spitegear.Worker.GameManager do
   end
 
   def handle_cast(:finish_game, %{game_state: %{game_id: game_id}} = state) do
-    Logger.info("#{__MODULE__} game #{game_id} finished — capturing log snapshot")
-    Task.start(fn -> LogSnapshot.capture(game_id) end)
+    Logger.info("#{__MODULE__} game #{game_id} finished — fetching final log")
+    fetch_log_async(game_id)
     {:stop, :normal, state}
   end
 
   def handle_cast(:fetch_log, %{game_state: %{game_id: game_id}} = state) do
     Logger.info("#{__MODULE__} fetching log for game #{game_id} after turn advance")
+    fetch_log_async(game_id)
+    {:noreply, state}
+  end
 
+  @impl true
+  def handle_info({:ssl_closed, _}, state), do: {:noreply, state}
+
+  # Runs in a detached task so it completes even when this process stops
+  # right after dispatching it, as it does on `:finish_game`.
+  defp fetch_log_async(game_id) do
     Task.start(fn ->
       case Processor.refetch_and_process(game_id) do
         {:ok, counts} ->
@@ -125,10 +133,5 @@ defmodule Spitegear.Worker.GameManager do
           Logger.error("#{__MODULE__} log fetch failed for game #{game_id}: #{inspect(reason)}")
       end
     end)
-
-    {:noreply, state}
   end
-
-  @impl true
-  def handle_info({:ssl_closed, _}, state), do: {:noreply, state}
 end

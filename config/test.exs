@@ -23,6 +23,11 @@ config :swoosh, :api_client, false
 
 config :spitegear, :post_to_slack, false
 
+# Route game log fetches to a Req.Test stub instead of wargear.net
+config :spitegear, :log_snapshot_req_options,
+  plug: {Req.Test, Spitegear.Wargear.HTTP.LogSnapshot},
+  retry: false
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 

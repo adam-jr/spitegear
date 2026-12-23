@@ -493,8 +493,8 @@ defmodule Spitegear.LiveGameState do
   `current_view_screen.winners` is non-empty.
 
   Publishes the winner blocks to `:spitegear` and sends
-  `GenServer.cast(self(), :finish_game)` so the poller can capture the log
-  snapshot and stop cleanly.
+  `GenServer.cast(self(), :finish_game)` so the manager can fetch and process
+  the final log and stop cleanly.
 
   No-op when `view_screen_changed` is `false`, `current_view_screen` is `nil`,
   or `winners` is empty.

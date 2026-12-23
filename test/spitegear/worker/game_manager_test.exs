@@ -1,6 +1,8 @@
 defmodule Spitegear.Worker.GameManagerTest do
   use Spitegear.DataCase
 
+  import ExUnit.CaptureLog
+
   alias Spitegear.GameLog.Processor
   alias Spitegear.GameLogSnapshot
   alias Spitegear.LiveGameState
@@ -28,6 +30,18 @@ defmodule Spitegear.Worker.GameManagerTest do
 
       assert ["Hesh started turn", "Game won by Hesh"] = raw_actions()
       assert Repo.one!(GameLogSnapshot).html =~ "Game won by Hesh"
+    end
+  end
+
+  describe "handle_info/2 with unexpected messages" do
+    test "ignores a stray :tcp message instead of crashing" do
+      state = %{game_state: %LiveGameState{game_id: @game_id}}
+      msg = {:tcp, :fake_port, "<html>500 Internal Privoxy Error</html>"}
+
+      log =
+        capture_log(fn -> assert {:noreply, ^state} = GameManager.handle_info(msg, state) end)
+
+      assert log =~ "ignoring unexpected message for game #{@game_id}"
     end
   end
 

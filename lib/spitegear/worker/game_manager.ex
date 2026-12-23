@@ -121,6 +121,17 @@ defmodule Spitegear.Worker.GameManager do
   @impl true
   def handle_info({:ssl_closed, _}, state), do: {:noreply, state}
 
+  # Stray socket messages (e.g. leftover bytes from a failed proxy CONNECT)
+  # can land in this mailbox after an HTTP call returns. Ignore them rather
+  # than crash: the worker is `restart: :temporary` and would never come back.
+  def handle_info(msg, state) do
+    Logger.warning(
+      "#{__MODULE__} ignoring unexpected message for game #{state.game_state.game_id}: #{inspect(msg, limit: 5, printable_limit: 200)}"
+    )
+
+    {:noreply, state}
+  end
+
   # Runs in a detached task so it completes even when this process stops
   # right after dispatching it, as it does on `:finish_game`.
   defp fetch_log_async(game_id) do

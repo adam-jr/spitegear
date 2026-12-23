@@ -104,6 +104,17 @@ defmodule Spitegear.Worker.GamePoller do
 
   def handle_info({:ssl_closed, _}, state), do: {:noreply, state}
 
+  # Stray socket messages (e.g. leftover bytes from a failed proxy CONNECT)
+  # can land in this mailbox after an HTTP call returns. Ignore them rather
+  # than crash: the worker is `restart: :temporary` and would never come back.
+  def handle_info(msg, state) do
+    Logger.warning(
+      "#{__MODULE__} ignoring unexpected message for game #{state.game_id}: #{inspect(msg, limit: 5, printable_limit: 200)}"
+    )
+
+    {:noreply, state}
+  end
+
   def name(game_id), do: :"#{__MODULE__}_#{game_id}"
 
   @doc """

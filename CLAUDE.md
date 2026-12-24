@@ -18,6 +18,14 @@ mix spitegear.create_user <username> <password>  # create an admin user (hashed,
 
 Local secrets go in `config/dev.secret.exs` (gitignored). Slack posting is disabled in dev via `config :spitegear, :post_to_slack, false`.
 
+## Assets
+
+Tailwind 4, built by the `tailwind` standalone binary. There is no `tailwind.config.js`: the theme, sources, plugins and LiveView variants are in `assets/css/app.css`, and the heroicons plugin is `assets/vendor/heroicons.js`.
+
+- Browsers must be Safari 16.4+, Chrome 111+ or Firefox 128+.
+- `app.css` keeps some Tailwind 3 behaviour (palette, sans font, border and placeholder colours, button cursor, cell padding, hover on touch). The palette lists only the shades in use; add a line there for a new shade to get its Tailwind 3 value.
+- `[hidden]` is `display: none !important`, so `JS.show` alone can't reveal such an element; also remove the attribute (see `CoreComponents.flash_group/1`).
+
 ## What this is
 
 A Phoenix/Elixir bot that monitors board games on wargear.net and sends Slack notifications. Tracks game state (turn changes, eliminations, winners, reminders) using Postgres.

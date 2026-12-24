@@ -73,7 +73,7 @@ defmodule SpitegearWeb.PublicLandingLive do
                 <%= for %{game: game, current_turn: turn} <- @active_games do %>
                   <a
                     href={"/games/#{game.game_id}"}
-                    class="bg-white border border-gray-200 rounded-lg px-3 py-2.5 hover:border-gray-300 hover:shadow-sm transition-all group"
+                    class="bg-white border border-gray-200 rounded-lg px-3 py-2.5 hover:border-gray-300 hover:shadow-xs transition-all group"
                   >
                     <p class="text-sm font-medium text-gray-900 truncate group-hover:text-blue-600 transition-colors">
                       {game.board_name || "Game #{game.game_id}"}
@@ -103,7 +103,7 @@ defmodule SpitegearWeb.PublicLandingLive do
                 <%= for game <- @recent_games do %>
                   <a
                     href={"/games/#{game.game_id}"}
-                    class="flex items-start gap-2 px-3 py-2 rounded-lg hover:bg-white hover:shadow-sm transition-all group"
+                    class="flex items-start gap-2 px-3 py-2 rounded-lg hover:bg-white hover:shadow-xs transition-all group"
                   >
                     <div class="flex-1 min-w-0">
                       <p class="text-sm font-medium text-gray-700 truncate group-hover:text-blue-600 transition-colors">
@@ -145,7 +145,7 @@ defmodule SpitegearWeb.PublicLandingLive do
                 Most Recent Result
               </h2>
               <a href={"/games/#{@most_recent.game_id}"} class="block group">
-                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 sm:p-6 hover:border-gray-300 hover:shadow transition-all">
+                <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-4 sm:p-6 hover:border-gray-300 hover:shadow-sm transition-all">
                   <%!-- Game title --%>
                   <div class="flex items-start justify-between gap-4 mb-5">
                     <div class="min-w-0">
@@ -205,7 +205,7 @@ defmodule SpitegearWeb.PublicLandingLive do
               <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">
                 All-Time Leaderboard
               </h2>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm divide-y divide-gray-100">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs divide-y divide-gray-100">
                 <%= for {{player, wins}, rank} <- Enum.with_index(@leaderboard, 1) do %>
                   <div class="flex items-center gap-3 px-5 py-3">
                     <span class={[

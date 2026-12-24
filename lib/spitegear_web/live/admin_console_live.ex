@@ -175,7 +175,7 @@ defmodule SpitegearWeb.AdminConsoleLive do
           name="code"
           rows="5"
           phx-hook="ConsoleInput"
-          class="w-full font-mono text-sm border border-gray-300 rounded p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="w-full font-mono text-sm border border-gray-300 rounded p-3 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           placeholder="Repo.all(Game) |> length()"
         ><%= @code %></textarea>
         <div class="flex items-center gap-4 mt-2">

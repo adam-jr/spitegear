@@ -14,6 +14,7 @@ defmodule Spitegear.Application do
       {DynamicSupervisor, name: GameSupervisor, strategy: :one_for_one},
       {Phoenix.PubSub, name: Spitegear.PubSub},
       {Finch, name: Spitegear.Finch},
+      Spitegear.Wargear.HTTP.RateLimit,
       SpitegearWeb.Endpoint,
       Spitegear.Worker.SlackMessenger,
       Spitegear.Scheduler,

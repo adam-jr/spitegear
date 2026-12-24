@@ -20,6 +20,9 @@ if System.get_env("PHX_SERVER") do
   config :spitegear, SpitegearWeb.Endpoint, server: true
 end
 
+# Bearer token for GET /api/agent/page. Unset or blank refuses every request.
+config :spitegear, :agent_fetch_token, System.get_env("AGENT_FETCH_TOKEN")
+
 if config_env() == :prod do
   database_url =
     System.get_env("DATABASE_URL") ||

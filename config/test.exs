@@ -38,6 +38,13 @@ config :spitegear, :log_snapshot_req_options,
   plug: {Req.Test, Spitegear.Wargear.HTTP.LogSnapshot},
   retry: false
 
+# Route agent page fetches and logins to Req.Test stubs instead of wargear.net
+config :spitegear, :agent_page_req_options, plug: {Req.Test, Spitegear.Wargear.HTTP.Page}
+
+config :spitegear, :login_req_options,
+  plug: {Req.Test, Spitegear.Wargear.HTTP.Login},
+  retry: false
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 

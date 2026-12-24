@@ -54,6 +54,12 @@ defmodule SpitegearWeb.Router do
   #   pipe_through :api
   # end
 
+  # Authenticated by bearer token in the controller. No `:api` pipeline, since
+  # the response is HTML.
+  scope "/api", SpitegearWeb do
+    get "/agent/page", AgentPageController, :show
+  end
+
   scope "/api", SpitegearWeb do
     pipe_through :api
     post "/slack/events", SlackController, :handle_events

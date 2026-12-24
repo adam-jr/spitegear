@@ -68,9 +68,10 @@ defmodule Spitegear.Wargear.HTTP.LogSnapshot do
     end
   end
 
-  defp fetch_log(game_id, retried) do
-    url = @base_url <> "/games/log/#{game_id}?showsetup=1&showips="
+  @doc "The wargear.net URL of the full log page for `game_id`."
+  def url(game_id), do: @base_url <> "/games/log/#{game_id}?showsetup=1&showips="
 
+  defp fetch_log(game_id, retried) do
     opts =
       [
         headers: [{"Cookie", wargear_cookie()}],
@@ -78,7 +79,7 @@ defmodule Spitegear.Wargear.HTTP.LogSnapshot do
         decode_body: false
       ] ++ Proxy.req_options() ++ Application.get_env(:spitegear, :log_snapshot_req_options, [])
 
-    case Req.get(url, opts) do
+    case Req.get(url(game_id), opts) do
       {:ok, %{body: body}} -> check_session(body, game_id, retried)
       {:error, reason} -> {:error, reason}
     end

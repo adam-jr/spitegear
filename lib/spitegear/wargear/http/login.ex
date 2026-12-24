@@ -58,7 +58,7 @@ defmodule Spitegear.Wargear.HTTP.Login do
            {"Cookie", initial_cookies}
          ],
          post_opts =
-           [body: body, headers: headers, redirect: false] ++ Proxy.req_options(),
+           [body: body, headers: headers, redirect: false] ++ req_options(),
          {:ok, %{headers: resp_headers}} <-
            Req.post(@base_url <> "/player/login", post_opts),
          cookie when cookie != "" <- extract_cookie(resp_headers) do
@@ -69,8 +69,12 @@ defmodule Spitegear.Wargear.HTTP.Login do
     end
   end
 
+  defp req_options do
+    Proxy.req_options() ++ Application.get_env(:spitegear, :login_req_options, [])
+  end
+
   defp get_initial_cookies do
-    opts = [receive_timeout: 15_000] ++ Proxy.req_options()
+    opts = [receive_timeout: 15_000] ++ req_options()
 
     case Req.get(@base_url <> "/player/login", opts) do
       {:ok, %{headers: headers}} -> {:ok, extract_cookie(headers)}

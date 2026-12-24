@@ -94,6 +94,7 @@ Admin (HTTP Basic Auth against `users` table):
 - `GET /admin/templates` and `/admin/games/:game_id/templates` — message template editor
 
 API:
+- `GET /api/agent/page?path=/games/view/:id` (or `/games/log/:id`) — logged-in wargear.net page HTML for Taskman agents; bearer token, 30 requests a minute
 - `POST /api/slack/events` — Slack event webhook
 - `POST /api/sleeper/draftpick` — Sleeper fantasy draft pick webhook
 
@@ -102,6 +103,7 @@ API:
 | Variable | Used by |
 |---|---|
 | `SLACK_AUTH_TOKEN` | Slack API calls |
+| `AGENT_FETCH_TOKEN` | Bearer token for `GET /api/agent/page`; every request is refused if unset or blank |
 | `DATABASE_URL` | Postgres connection (prod only, e.g. `ecto://USER:PASS@HOST/DATABASE`) |
 | `SECRET_KEY_BASE` | Phoenix endpoint (prod only, generate with `mix phx.gen.secret`) |
 | `PHX_HOST` / `PORT` | Phoenix endpoint (prod only) |

@@ -66,6 +66,9 @@ config :phoenix, :json_library, Jason
 # Watch the Slack channel for new game links (see Spitegear.Worker.SlackGamePoller)
 config :spitegear, :poll_slack_for_games, true
 
+# Remind invited players to join (see Spitegear.Worker.JoinReminder)
+config :spitegear, :remind_unjoined_players, true
+
 config :spitegear, Spitegear.Slack.API,
   auth_token: System.get_env("SLACK_AUTH_TOKEN"),
   url: URI.parse("https://slack.com"),

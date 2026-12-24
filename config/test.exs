@@ -23,6 +23,12 @@ config :swoosh, :api_client, false
 
 config :spitegear, :post_to_slack, false
 config :spitegear, :poll_slack_for_games, false
+config :spitegear, :remind_unjoined_players, false
+
+# Route join screen fetches to a Req.Test stub instead of wargear.net
+config :spitegear, :join_screen_req_options,
+  plug: {Req.Test, Spitegear.Wargear.HTTP.JoinScreen},
+  retry: false
 
 # Route Slack channel reads to a Req.Test stub instead of slack.com
 config :spitegear, :slack_read_req_options, plug: {Req.Test, Spitegear.Slack.API}, retry: false

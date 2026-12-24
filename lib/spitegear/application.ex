@@ -18,7 +18,8 @@ defmodule Spitegear.Application do
       Spitegear.Worker.SlackMessenger,
       Spitegear.Scheduler,
       Supervisor.child_spec({Task, &Spitegear.Games.resume_games/0}, id: :resume_games),
-      Spitegear.Worker.SlackGamePoller
+      Spitegear.Worker.SlackGamePoller,
+      Spitegear.Worker.JoinReminder
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html

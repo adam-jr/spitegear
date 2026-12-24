@@ -51,6 +51,8 @@ Fogged games use `infer_deaths_from_skip` (detects eliminations from skipped pos
 - `GameLog.Parser` — parses individual log rows into typed `GameLogEvent` attrs.
 - `GameLog.Processor` — processes/upserts snapshots into `game_log_events`. Key entry points: `process_all/0`, `reprocess_unrecognized/0`, `refetch_and_process/1` (called automatically after each turn advance on unfogged games), `fill_defenders/0` (second-pass extraction of defender/territory fields).
 
+**Join reminders** (`Worker.JoinReminder`): every 2 hours, outside the `GamePoller` quiet hours, reads the join screen (`Wargear.HTTP.JoinScreen`) of each unfinished game with no recorded turns and mentions players still marked `Invited` in `:spitegear`. `games.join_checked_at` holds the last check.
+
 **Cookie management** (`Wargear.HTTP.Login`):
 - Biweekly Quantum cron job (`0 3 1,15 * *`) logs out and back in to refresh the wargear.net session cookie, stored in the `settings` table.
 - Login requires a two-step flow: GET `/player/login` first, then POST credentials with those cookies.

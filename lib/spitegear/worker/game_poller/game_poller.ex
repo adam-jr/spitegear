@@ -195,9 +195,9 @@ defmodule Spitegear.Worker.GamePoller do
     end
   end
 
-  defp night?, do: night?(DateTime.utc_now())
-
-  defp night?(now) do
+  @doc "Returns `true` during quiet hours (before 07:00 America/Chicago)."
+  @spec night?(DateTime.t()) :: boolean()
+  def night?(now \\ DateTime.utc_now()) do
     case DateTime.shift_zone(now, "America/Chicago") do
       {:ok, chicago} -> chicago.hour < @waking_hour
       _ -> false

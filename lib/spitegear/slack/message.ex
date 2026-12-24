@@ -1,6 +1,8 @@
 defmodule Spitegear.Slack.Message do
   @moduledoc false
 
+  alias Spitegear.HTML.Player
+
   def blocks(:turn_stats, stats, game_id, rounds) do
     sorted = Enum.sort_by(stats, & &1.avg_seconds, :desc)
     last_idx = length(sorted) - 1
@@ -69,6 +71,12 @@ defmodule Spitegear.Slack.Message do
     """
   end
 
+  def text(:join_reminder, player_names, game_id, game_name) do
+    mentions = Enum.map_join(player_names, " ", &mention/1)
+
+    "#{mentions} still waiting on you to join <https://www.wargear.net/games/join/#{game_id}|#{game_name}>"
+  end
+
   # text/4
   def text(:player_died, player, game_id, game_name),
     do:
@@ -89,6 +97,14 @@ defmodule Spitegear.Slack.Message do
       end)
 
     "*Turn stats after #{rounds} rounds — game ##{game_id}*\n#{lines}"
+  end
+
+  # Players without a known Slack handle are named, not mentioned.
+  defp mention(player_name) do
+    case Player.from_name(player_name) do
+      %{slack_name: slack_name} -> "<#{slack_name}>"
+      nil -> player_name
+    end
   end
 
   defp format_duration(seconds) when seconds < 60, do: "#{seconds}s"

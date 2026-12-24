@@ -8,6 +8,7 @@ defmodule Spitegear.Games do
   alias Spitegear.Game
   alias Spitegear.GameDeath
   alias Spitegear.GameLogSnapshot
+  alias Spitegear.LiveGameState.Turn
   alias Spitegear.Repo
   alias Spitegear.TurnHistory
   alias Spitegear.Wargear.HTTP.LogSnapshot
@@ -29,6 +30,27 @@ defmodule Spitegear.Games do
   @spec list_active_games() :: [Game.t()]
   def list_active_games do
     Repo.all(from(g in Game, where: is_nil(g.finished)))
+  end
+
+  @doc "Returns unfinished games with no recorded turns, i.e. possibly still waiting on players."
+  @spec list_unstarted_games() :: [Game.t()]
+  def list_unstarted_games do
+    Repo.all(
+      from(g in Game,
+        as: :game,
+        where: is_nil(g.finished),
+        where: not exists(from(t in Turn, where: t.game_id == parent_as(:game).game_id))
+      )
+    )
+  end
+
+  @doc "Records when `game`'s join screen was last checked."
+  @spec record_join_check(Game.t(), DateTime.t()) ::
+          {:ok, Game.t()} | {:error, Ecto.Changeset.t()}
+  def record_join_check(%Game{} = game, now) do
+    game
+    |> Ecto.Changeset.change(join_checked_at: DateTime.truncate(now, :second))
+    |> Repo.update()
   end
 
   @doc "All tracked games (active + finished)."

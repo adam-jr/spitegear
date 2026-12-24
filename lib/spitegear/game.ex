@@ -13,6 +13,7 @@ defmodule Spitegear.Game do
     field(:winners, {:array, :string}, default: [])
     field(:player_colors, :map, default: %{})
     field(:total_fog, :boolean, default: false)
+    field(:join_checked_at, :utc_datetime)
 
     timestamps()
   end

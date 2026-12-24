@@ -111,7 +111,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
               <img
                 src={"/games/#{@game_id}/map"}
                 alt="Game map"
-                class="w-full rounded-xl border border-gray-200 shadow-sm"
+                class="w-full rounded-xl border border-gray-200 shadow-xs"
               />
             </div>
           <% else %>
@@ -120,7 +120,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                 <img
                   src="/images/fog-of-war.jpg"
                   alt="The Fog of War"
-                  class="max-h-[800px] rounded-xl border border-gray-200 shadow-sm"
+                  class="max-h-[800px] rounded-xl border border-gray-200 shadow-xs"
                 />
                 <p class="text-xs text-gray-400 text-center">
                   No map & no stats til the game ends, game is fogged bro
@@ -131,7 +131,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
 
           <%!-- Right column: combined summary + turn panel --%>
           <div class="md:w-60 shrink-0">
-            <section class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+            <section class="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
               <%!-- Title block --%>
               <div class="px-5 pt-5 pb-4">
                 <a
@@ -288,7 +288,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
               <p class="text-xs text-gray-400 mb-3">
                 All units in play — rises when bonuses and factory production land, falls with every combat loss. Drag to zoom, double-click to reset.
               </p>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-2 sm:p-1 relative h-[200px] sm:h-[280px]">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-2 sm:p-1 relative h-[200px] sm:h-[280px]">
                 <canvas
                   id="total-board-units-chart"
                   phx-hook="NetUnitsChart"
@@ -296,8 +296,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                   data-colors={Jason.encode!(%{"Total" => "#6366f1"})}
                   data-y-label="Units"
                   data-order={Jason.encode!(["Total"])}
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -319,7 +318,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
               <p class="text-xs text-gray-400 mb-3">
                 Each player's unit count after gains and losses — drag to zoom, double-click to reset.
               </p>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-2 sm:p-1 relative h-[260px] sm:h-[420px]">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-2 sm:p-1 relative h-[260px] sm:h-[420px]">
                 <canvas
                   id="net-units-chart"
                   phx-hook="NetUnitsChart"
@@ -331,13 +330,12 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
 
               <%!-- Placement scores --%>
               <%= if map_size(@placement_scores) > 0 do %>
-                <div class="mt-4 bg-white border border-gray-200 rounded-xl shadow-sm divide-y divide-gray-100">
+                <div class="mt-4 bg-white border border-gray-200 rounded-xl shadow-xs divide-y divide-gray-100">
                   <div class="px-5 py-3">
                     <h3 class="text-xs font-semibold uppercase tracking-widest text-gray-400">
                       Leaderboard
@@ -380,7 +378,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
               <p class="text-xs text-gray-400 mb-3">
                 Each player's territory count — rises on captures, falls when a territory is lost. Drag to zoom, double-click to reset.
               </p>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-2 sm:p-1 relative h-[260px] sm:h-[420px]">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-2 sm:p-1 relative h-[260px] sm:h-[420px]">
                 <canvas
                   id="territories-held-chart"
                   phx-hook="NetUnitsChart"
@@ -392,8 +390,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -413,7 +410,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                 </button>
               </div>
               <p class="text-xs text-gray-400 mb-3">Drag to zoom, double-click to reset.</p>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
                 <canvas
                   id="units-received-chart"
                   phx-hook="NetUnitsChart"
@@ -425,8 +422,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -446,7 +442,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                 </button>
               </div>
               <p class="text-xs text-gray-400 mb-3">Drag to zoom, double-click to reset.</p>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
                 <canvas
                   id="units-killed-chart"
                   phx-hook="NetUnitsChart"
@@ -458,8 +454,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -481,7 +476,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
               <p class="text-xs text-gray-400 mb-3">
                 Cumulative troops gained or lost due to luck vs. expected dice outcomes. Positive = luckier than average, negative = unluckier. Drag to zoom, double-click to reset.
               </p>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
                 <canvas
                   id="luck-chart"
                   phx-hook="NetUnitsChart"
@@ -493,8 +488,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -516,7 +510,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
               <p class="text-xs text-gray-400 mb-3">
                 Cumulative attacker dice directed at each player — a proxy for attacking pressure received. Drag to zoom, double-click to reset.
               </p>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
                 <canvas
                   id="attacks-received-chart"
                   phx-hook="NetUnitsChart"
@@ -528,8 +522,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -551,7 +544,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
               <p class="text-xs text-gray-400 mb-3">
                 3-dice attack → 2 attacker losses, 0 defender losses. The attacker got jormp jomped.
               </p>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
                 <canvas
                   id="jormp-jomps-received-chart"
                   phx-hook="NetUnitsChart"
@@ -563,8 +556,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -586,7 +578,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
               <p class="text-xs text-gray-400 mb-3">
                 Times this player's defense caused 2 attacker losses with 0 defender losses on a 3-dice attack.
               </p>
-              <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
+              <div class="bg-white border border-gray-200 rounded-xl shadow-xs p-4 sm:p-1 relative h-[260px] sm:h-[420px]">
                 <canvas
                   id="jormp-jomps-delivered-chart"
                   phx-hook="NetUnitsChart"
@@ -598,8 +590,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>

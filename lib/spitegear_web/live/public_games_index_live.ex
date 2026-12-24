@@ -69,13 +69,13 @@ defmodule SpitegearWeb.PublicGamesIndexLive do
           placeholder="Search by board, title, or winner…"
           phx-change="search"
           autocomplete="off"
-          class="w-full max-w-sm px-4 py-2 text-sm bg-white border border-gray-200 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          class="w-full max-w-sm px-4 py-2 text-sm bg-white border border-gray-200 rounded-lg shadow-xs focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         />
 
         <%= if Enum.empty?(@filtered) do %>
           <p class="text-sm text-gray-400">No games match your search.</p>
         <% else %>
-          <div class="bg-white border border-gray-200 rounded-xl shadow-sm divide-y divide-gray-100">
+          <div class="bg-white border border-gray-200 rounded-xl shadow-xs divide-y divide-gray-100">
             <%= for %{game: game, current_turn: turn} <- @filtered do %>
               <a
                 href={"/games/#{game.game_id}"}
@@ -85,8 +85,7 @@ defmodule SpitegearWeb.PublicGamesIndexLive do
                 <span class={[
                   "w-2 h-2 rounded-full shrink-0",
                   if(is_nil(game.finished), do: "bg-green-400", else: "bg-gray-200")
-                ]}>
-                </span>
+                ]}></span>
 
                 <%!-- Game info --%>
                 <div class="flex-1 min-w-0">

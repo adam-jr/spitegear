@@ -132,8 +132,7 @@ defmodule SpitegearWeb.AdminTemplatesLive do
           <% else %>
             Global defaults for all games.
           <% end %>
-          Use <code class="bg-gray-100 px-1 rounded">%{"{var}"}</code>
-          for variables.
+          Use <code class="bg-gray-100 px-1 rounded">%{"{var}"}</code> for variables.
         </p>
       </div>
 

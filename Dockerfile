@@ -1,4 +1,4 @@
-FROM hexpm/elixir:1.19.5-erlang-28.5-debian-bullseye-20260518-slim AS builder
+FROM hexpm/elixir:1.20.5-erlang-29.2.1-debian-trixie-20261218-slim AS builder
 
 RUN apt-get update -y && apt-get install -y build-essential git \
     && apt-get clean && rm -f /var/lib/apt/lists/*_*
@@ -24,10 +24,10 @@ RUN mix assets.deploy
 RUN mix compile
 RUN mix release
 
-FROM debian:bullseye-slim
+FROM debian:trixie-slim
 
 RUN apt-get update -y && \
-    apt-get install -y libstdc++6 openssl libncurses5 locales ca-certificates \
+    apt-get install -y libstdc++6 openssl libncurses6 libsctp1 locales ca-certificates \
     && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
 RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen

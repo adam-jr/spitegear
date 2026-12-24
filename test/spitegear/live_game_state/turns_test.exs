@@ -134,7 +134,7 @@ defmodule Spitegear.LiveGameState.TurnsTest do
     test "sets ended_at on the given turn in the DB" do
       turn = insert_turn(ended_at: nil)
       {:ok, finished} = Turns.finish_turn(turn)
-      assert finished.ended_at != nil
+      assert %DateTime{} = finished.ended_at
       assert Repo.get!(Turn, turn.id).ended_at != nil
     end
 

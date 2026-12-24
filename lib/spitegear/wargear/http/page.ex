@@ -3,8 +3,6 @@ defmodule Spitegear.Wargear.HTTP.Page do
   Fetches the raw HTML of a logged-in wargear.net game page. Nothing is stored.
   """
 
-  require Logger
-
   alias Spitegear.Settings
   alias Spitegear.Wargear.HTTP.Login
   alias Spitegear.Wargear.HTTP.LogSnapshot

@@ -4,7 +4,6 @@ defmodule Spitegear.HTML.Player do
   @moduledoc """
   parse players from floki/html
   """
-  require Logger
 
   @type t :: %__MODULE__{}
 

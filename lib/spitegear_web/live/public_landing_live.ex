@@ -236,16 +236,12 @@ defmodule SpitegearWeb.PublicLandingLive do
 
   # --- Private ---
 
-  defp format_date_only(nil), do: nil
-
   defp format_date_only(date_str) do
     case Games.parse_game_date(date_str) do
       %NaiveDateTime{} = ndt -> Calendar.strftime(ndt, "%b %d, %Y")
       _ -> nil
     end
   end
-
-  defp format_wargear_date(nil, _tz), do: nil
 
   defp format_wargear_date(date_str, tz) do
     with %NaiveDateTime{} = ndt <- Games.parse_game_date(date_str),

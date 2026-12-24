@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  release:
+    types: [published]
 
 jobs:
   deploy:
@@ -25,11 +27,24 @@ jobs:
           WARGEAR_PASSWORD=${{ secrets.WARGEAR_PASSWORD }}
           EOF
 
+      # A release deploys its tag, whatever main has moved on to since. Unless
+      # what's here already has it, say from a later release: never go back.
       - name: Pull latest code
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           cd $HOME/spitegear
-          git fetch origin main
-          git reset --hard origin/main
+          if [ -n "$RELEASE_TAG" ]; then
+            git fetch --force origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+            if git merge-base --is-ancestor "refs/tags/$RELEASE_TAG" HEAD; then
+              echo "Already at or past $RELEASE_TAG"
+            else
+              git reset --hard "refs/tags/$RELEASE_TAG"
+            fi
+          else
+            git fetch origin main
+            git reset --hard origin/main
+          fi
 
       - name: Build and restart
         run: |

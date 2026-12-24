@@ -1,5 +1,141 @@
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+/* Tailwind 4 is configured here: there is no tailwind.config.js. */
+@import "tailwindcss" source(none);
+@source "../js";
+@source "../../lib/spitegear_web";
+@source "../../lib/spitegear_web.ex";
+
+@plugin "@tailwindcss/forms";
+/* "hero-#{ICON}" classes, built from deps/heroicons (managed by mix.exs) */
+@plugin "../vendor/heroicons";
+
+/* Variants for the classes LiveView adds while waiting on the server */
+@custom-variant phx-no-feedback (.phx-no-feedback&, .phx-no-feedback &);
+@custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
+@custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
+@custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
+
+/* As in Tailwind 3, hover styles also apply on tap on touch screens. */
+@custom-variant hover (&:hover);
+
+@theme {
+  /* Tailwind 3's sans stack (Tailwind 4 changed it) */
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+
+  --color-brand: #FD4F00;
+
+  /* Tailwind 3's values for the palette shades in use (Tailwind 4 redefines
+     the palette in oklch). Delete a line to get the Tailwind 4 color. */
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-blue-50: #eff6ff;
+  --color-blue-200: #bfdbfe;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-cyan-900: #164e63;
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  --color-green-50: #f0fdf4;
+  --color-green-100: #dcfce7;
+  --color-green-400: #4ade80;
+  --color-green-500: #22c55e;
+  --color-green-600: #16a34a;
+  --color-green-700: #15803d;
+  --color-green-800: #166534;
+  --color-indigo-600: #4f46e5;
+  --color-indigo-700: #4338ca;
+  --color-orange-50: #fff7ed;
+  --color-orange-200: #fed7aa;
+  --color-orange-400: #fb923c;
+  --color-orange-600: #ea580c;
+  --color-orange-900: #7c2d12;
+  --color-red-50: #fef2f2;
+  --color-red-200: #fecaca;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-800: #991b1b;
+  --color-rose-50: #fff1f2;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+  --color-rose-600: #e11d48;
+  --color-rose-900: #881337;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+  --color-yellow-600: #ca8a04;
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-600: #52525b;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-800: #27272a;
+  --color-zinc-900: #18181b;
+}
+
+/* Tailwind 3 defaults that Tailwind 4 changed */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-500);
+  }
+
+  /* The browser's own cell padding, which Tailwind 3 left in place */
+  td,
+  th {
+    padding: 1px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* In Tailwind 3 the focus border from @tailwindcss/forms beat a plain border
+   color class such as border-gray-300; cascade layers reverse that. :where()
+   keeps this weaker than focus:border-* classes. */
+@layer utilities {
+  :where(input:not([type]), [type="text"], [type="email"], [type="url"], [type="password"],
+      [type="number"], [type="date"], [type="datetime-local"], [type="month"], [type="search"],
+      [type="tel"], [type="time"], [type="week"], [multiple], textarea, select):focus {
+    border-color: var(--color-blue-600);
+  }
+}
 
 /* This file is for your main application CSS */

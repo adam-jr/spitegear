@@ -262,8 +262,9 @@ defmodule Spitegear.LiveGameState do
   end
 
   @doc """
-  Publishes a "Round N starting" message to `:spitegear_test` when
-  `Turns.round_info/1` reports `new_round_starting?: true`.
+  Publishes a round message to `:spitegear` when `Turns.round_info/1` reports
+  `new_round_starting?: true`: "Round 1 begins" for the first round, otherwise
+  "Round N complete".
 
   This is the only pipeline step that reads from the database.
 
@@ -276,20 +277,20 @@ defmodule Spitegear.LiveGameState do
   def announce_next_round(%__MODULE__{current_view_screen: %ViewScreen{} = vs} = state) do
     %{new_round_starting?: new_round?, current_round: round} = Turns.round_info(state.game_id)
 
-    if new_round? do
-      completed_round = round - 1
-
-      text =
-        MessageTemplates.round_complete(
-          vs.game_id,
-          completed_round,
-          vs.game_name
-        )
-
-      PubSub.msg(:spitegear, text, MessageTemplates.get_sender(:round_complete, vs.game_id))
-    end
+    if new_round?, do: publish_round_announcement(vs, round)
 
     state
+  end
+
+  # Round 1 has no previous round to report as complete.
+  defp publish_round_announcement(vs, 1) do
+    text = MessageTemplates.first_round(vs.game_id, vs.game_name)
+    PubSub.msg(:spitegear, text, MessageTemplates.get_sender(:first_round, vs.game_id))
+  end
+
+  defp publish_round_announcement(vs, round) do
+    text = MessageTemplates.round_complete(vs.game_id, round - 1, vs.game_name)
+    PubSub.msg(:spitegear, text, MessageTemplates.get_sender(:round_complete, vs.game_id))
   end
 
   @doc """

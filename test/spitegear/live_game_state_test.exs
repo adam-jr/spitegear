@@ -406,7 +406,22 @@ defmodule Spitegear.LiveGameStateTest do
 
       state = %LiveGameState{game_id: "11111", turn_advanced: true, current_view_screen: vs}
       assert LiveGameState.announce_next_round(state) == state
-      assert_receive {:message, :spitegear, _, _}, 500
+      assert_receive {:message, :spitegear, text, _}, 500
+      assert text =~ "Round 1 complete — round 2 begins!"
+    end
+
+    test "announces only that round 1 has begun on the first turn" do
+      Phoenix.PubSub.subscribe(Spitegear.PubSub, "slack_messages")
+      insert_turn(player_name: "adam", started_at: @base)
+
+      vs = %ViewScreen{game_id: "11111", game_name: "Test Game"}
+      state = %LiveGameState{game_id: "11111", turn_advanced: true, current_view_screen: vs}
+      assert LiveGameState.announce_next_round(state) == state
+
+      assert_receive {:message, :spitegear, text, _}, 500
+      assert text =~ "Round 1 begins!"
+      refute text =~ "Round 0"
+      refute text =~ "complete"
     end
   end
 

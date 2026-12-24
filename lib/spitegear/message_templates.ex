@@ -6,7 +6,7 @@ defmodule Spitegear.MessageTemplates do
   alias Spitegear.Settings
   alias Spitegear.Slack.API
 
-  @keys ~w(next_turn kind_reminder_0 kind_reminder_1 kind_reminder_2 kind_reminder_3 kind_reminder_4 player_moving player_died game_winners game_winners_gif round_complete)a
+  @keys ~w(next_turn kind_reminder_0 kind_reminder_1 kind_reminder_2 kind_reminder_3 kind_reminder_4 player_moving player_died game_winners game_winners_gif first_round round_complete)a
 
   def all_keys, do: @keys
 
@@ -48,6 +48,9 @@ defmodule Spitegear.MessageTemplates do
   def default_template(:game_winners_gif),
     do:
       "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdDd1enhkZmtqdm1hajc5dm1xdm9kMXZsbG1qMGR0cjg3bm94eGE1aiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/zCME2Cd20Czvy/giphy.gif"
+
+  def default_template(:first_round),
+    do: "⚔️ Round 1 begins! <%{game_url}|🗺️ %{game_name}>"
 
   def default_template(:round_complete),
     do: "⚔️ Round %{round} complete — round %{next_round} begins! <%{game_url}|🗺️ %{game_name}>"
@@ -92,6 +95,7 @@ defmodule Spitegear.MessageTemplates do
   def available_vars(:player_died), do: ~w(player_slack game_name game_url)
   def available_vars(:game_winners), do: ~w(players_slack game_name game_url)
   def available_vars(:game_winners_gif), do: []
+  def available_vars(:first_round), do: ~w(game_name game_url)
   def available_vars(:round_complete), do: ~w(round next_round game_name game_url)
 
   # --- High-level builders (called from GamePoller) ---
@@ -189,6 +193,10 @@ defmodule Spitegear.MessageTemplates do
     {blocks, text}
   end
 
+  def first_round(game_id, game_name) do
+    render(:first_round, %{game_name: game_name, game_url: game_url(game_id)}, game_id)
+  end
+
   def round_complete(game_id, round, game_name) do
     render(
       :round_complete,
@@ -257,6 +265,10 @@ defmodule Spitegear.MessageTemplates do
       game_url: game_url(game_id || "00000000"),
       gif_url: render(:game_winners_gif, %{}, game_id)
     }
+  end
+
+  defp sample_vars(:first_round, game_id, _slack_name) do
+    %{game_name: "Test Game", game_url: game_url(game_id || "00000000")}
   end
 
   defp sample_vars(:round_complete, game_id, _slack_name) do

@@ -85,8 +85,7 @@ defmodule SpitegearWeb.PublicGamesIndexLive do
                 <span class={[
                   "w-2 h-2 rounded-full shrink-0",
                   if(is_nil(game.finished), do: "bg-green-400", else: "bg-gray-200")
-                ]}>
-                </span>
+                ]}></span>
 
                 <%!-- Game info --%>
                 <div class="flex-1 min-w-0">

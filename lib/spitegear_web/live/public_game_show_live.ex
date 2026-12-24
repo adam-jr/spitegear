@@ -296,8 +296,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                   data-colors={Jason.encode!(%{"Total" => "#6366f1"})}
                   data-y-label="Units"
                   data-order={Jason.encode!(["Total"])}
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -331,8 +330,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
 
               <%!-- Placement scores --%>
@@ -392,8 +390,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -425,8 +422,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -458,8 +454,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -493,8 +488,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -528,8 +522,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -563,8 +556,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>
@@ -598,8 +590,7 @@ defmodule SpitegearWeb.PublicGameShowLive do
                       if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                     )
                   }
-                >
-                </canvas>
+                ></canvas>
               </div>
             </section>
           <% end %>

@@ -475,8 +475,7 @@ defmodule SpitegearWeb.AdminGameShowLive do
                     if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                   )
                 }
-              >
-              </canvas>
+              ></canvas>
             </div>
             <%= if map_size(@placement_scores) > 0 do %>
               <div class="mt-4">
@@ -528,8 +527,7 @@ defmodule SpitegearWeb.AdminGameShowLive do
                     if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                   )
                 }
-              >
-              </canvas>
+              ></canvas>
             </div>
           </section>
         <% end %>
@@ -558,8 +556,7 @@ defmodule SpitegearWeb.AdminGameShowLive do
                     if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                   )
                 }
-              >
-              </canvas>
+              ></canvas>
             </div>
           </section>
         <% end %>
@@ -590,8 +587,7 @@ defmodule SpitegearWeb.AdminGameShowLive do
                     if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                   )
                 }
-              >
-              </canvas>
+              ></canvas>
             </div>
           </section>
         <% end %>
@@ -622,8 +618,7 @@ defmodule SpitegearWeb.AdminGameShowLive do
                     if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                   )
                 }
-              >
-              </canvas>
+              ></canvas>
             </div>
           </section>
         <% end %>
@@ -654,8 +649,7 @@ defmodule SpitegearWeb.AdminGameShowLive do
                     if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                   )
                 }
-              >
-              </canvas>
+              ></canvas>
             </div>
           </section>
         <% end %>
@@ -686,8 +680,7 @@ defmodule SpitegearWeb.AdminGameShowLive do
                     if @view_screen, do: Enum.map(@view_screen.players, & &1.name), else: []
                   )
                 }
-              >
-              </canvas>
+              ></canvas>
             </div>
           </section>
         <% end %>

@@ -47,6 +47,7 @@ defmodule Spitegear.LiveGameState do
   alias Spitegear.LiveGameState.WargearHistoryApiResponseDb
   alias Spitegear.MessageTemplates
   alias Spitegear.PubSub
+  alias Spitegear.QuietHours
   alias Spitegear.Wargear.HTTP.ViewScreen, as: HTTPViewScreen
   alias Spitegear.Worker.GamePoller
 
@@ -319,19 +320,18 @@ defmodule Spitegear.LiveGameState do
 
   A reminder is due when both hold:
   - `reminded` was set more than 3 hours ago.
-  - The current time falls within waking hours in America/Chicago (07:00–23:59).
+  - `now` is outside `QuietHours`.
 
   No-op when `current_turn` or `current_view_screen` is `nil`, or when
   `current_turn.reminded_at` is `nil`.
   """
-  @spec send_reminder(t()) :: t()
-  def send_reminder(%__MODULE__{history_changed: true} = state), do: state
-  def send_reminder(%__MODULE__{current_turn: nil} = state), do: state
-  def send_reminder(%__MODULE__{current_view_screen: nil} = state), do: state
+  @spec send_reminder(t(), DateTime.t()) :: t()
+  def send_reminder(state, now \\ DateTime.utc_now())
+  def send_reminder(%__MODULE__{history_changed: true} = state, _now), do: state
+  def send_reminder(%__MODULE__{current_turn: nil} = state, _now), do: state
+  def send_reminder(%__MODULE__{current_view_screen: nil} = state, _now), do: state
 
-  def send_reminder(%__MODULE__{} = state) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
-
+  def send_reminder(%__MODULE__{} = state, now) do
     if reminder_due?(state.current_turn, now) do
       vs = state.current_view_screen
       player_slack = vs.current_player && vs.current_player.slack_name
@@ -346,10 +346,10 @@ defmodule Spitegear.LiveGameState do
   end
 
   @doc """
-  Runs `send_reminder/1` for total fog games.
+  Runs `send_reminder/2` for total fog games.
 
   Total fog pollers skip the History API entirely, so the history pipeline
-  (and the reminder ticks that normally ride on it via `send_reminder/1`)
+  (and the reminder ticks that normally ride on it via `send_reminder/2`)
   never runs for these games — this step drives reminders off the view
   screen pipeline instead, which is the only thing ticking for them.
 
@@ -362,10 +362,8 @@ defmodule Spitegear.LiveGameState do
   defp reminder_due?(%{reminded_at: nil}, _now), do: false
 
   defp reminder_due?(%{reminded_at: reminded_at}, now) do
-    {:ok, chicago} = DateTime.shift_zone(now, "America/Chicago")
-    waking_hours? = chicago.hour >= 7 and chicago.hour < 24
     beyond_horizon? = DateTime.diff(now, reminded_at) > @reminder_interval_seconds
-    waking_hours? and beyond_horizon?
+    beyond_horizon? and not QuietHours.quiet?(now)
   end
 
   @doc """

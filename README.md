@@ -49,7 +49,7 @@ Local secrets go in `config/dev.secret.exs` (gitignored). Slack posting is disab
 
 **Startup** (`application.ex`): `GameSupervisor` (DynamicSupervisor) spawns one `GamePoller` GenServer per active game on boot via `Games.resume_games/0`.
 
-**Polling** (`Worker.GamePoller`): Two-layer — polls `Wargear.History` (REST) every 20 s for cheap turn-change detection; fetches the full `Wargear.HTML.ViewScreen` scrape only on a new `turnid` or within 10 minutes of a turn change (1-minute polls). Stops itself on game completion.
+**Polling** (`Worker.GamePoller`): Two-layer — polls `Wargear.History` (REST) every 20 s for cheap turn-change detection; fetches the full `Wargear.HTML.ViewScreen` scrape only on a new `turnid` or within 10 minutes of a turn change (1-minute polls). Polls at all hours; only turn and join reminders pause during quiet hours (00:00–07:00 America/Chicago). Stops itself on game completion.
 
 **Round tracking** (`Games.completed_rounds/1`): Walks `turn_history` chronologically, detects round boundaries when a player reappears. Posts round-complete announcements to `#spitegear`; posts turn stats every 5 rounds to `#spitegear_test`.
 

@@ -12,8 +12,6 @@ defmodule Spitegear.Worker.GamePoller do
 
   @interval :timer.seconds(60)
   @max_backoff :timer.hours(24)
-  @night_recheck_interval :timer.minutes(30)
-  @waking_hour 7
   @view_screen_interval :timer.minutes(1)
   @view_screen_max_polls 10
 
@@ -71,14 +69,7 @@ defmodule Spitegear.Worker.GamePoller do
   end
 
   @impl true
-  def handle_info(:work, state) do
-    if night?() do
-      Process.send_after(self(), :work, @night_recheck_interval)
-      {:noreply, state}
-    else
-      do_work(state)
-    end
-  end
+  def handle_info(:work, state), do: do_work(state)
 
   def handle_info(:poll_view_screen, state) do
     case fetch_view_screen(state) do
@@ -192,15 +183,6 @@ defmodule Spitegear.Worker.GamePoller do
 
       error ->
         handle_history_failure(error, state)
-    end
-  end
-
-  @doc "Returns `true` during quiet hours (before 07:00 America/Chicago)."
-  @spec night?(DateTime.t()) :: boolean()
-  def night?(now \\ DateTime.utc_now()) do
-    case DateTime.shift_zone(now, "America/Chicago") do
-      {:ok, chicago} -> chicago.hour < @waking_hour
-      _ -> false
     end
   end
 

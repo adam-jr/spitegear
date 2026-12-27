@@ -448,6 +448,30 @@ defmodule Spitegear.LiveGameStateTest do
     end
   end
 
+  describe "send_reminder/2" do
+    test "holds an overdue reminder from midnight until 7am Chicago time" do
+      Phoenix.PubSub.subscribe(Spitegear.PubSub, "slack_messages")
+
+      turn = insert_turn([])
+
+      state = %LiveGameState{
+        game_id: "11111",
+        current_turn: %{turn | reminded_at: ~U[2024-01-01 00:00:00Z]},
+        current_view_screen: %ViewScreen{game_name: "Test Game"}
+      }
+
+      # 00:00 and 06:59 in Chicago (UTC-6 in January).
+      for now <- [~U[2024-01-02 06:00:00Z], ~U[2024-01-02 12:59:00Z]] do
+        assert LiveGameState.send_reminder(state, now) == state
+      end
+
+      refute_received {:message, _, _, _}
+
+      LiveGameState.send_reminder(state, ~U[2024-01-02 13:00:00Z])
+      assert_received {:message, :spitegear, _, _}
+    end
+  end
+
   describe "send_reminder_if_total_fog/1" do
     test "no-op when total_fog is false, even if a reminder would otherwise be due" do
       turn = %Turn{

@@ -1,7 +1,6 @@
 defmodule Spitegear.Worker.JoinReminder do
   @moduledoc """
-  Reminds invited players to join, every two hours, outside the quiet hours used
-  by `GamePoller`.
+  Reminds invited players to join, every two hours, outside `QuietHours`.
 
   Covers unfinished games with no recorded turns. The join screen decides who is
   still awaited. The last check is stored on the game, so restarts don't repeat
@@ -14,9 +13,9 @@ defmodule Spitegear.Worker.JoinReminder do
 
   alias Spitegear.Games
   alias Spitegear.PubSub
+  alias Spitegear.QuietHours
   alias Spitegear.Slack.Message
   alias Spitegear.Wargear.HTTP.JoinScreen
-  alias Spitegear.Worker.GamePoller
 
   require Logger
 
@@ -50,7 +49,7 @@ defmodule Spitegear.Worker.JoinReminder do
   @doc "Sends every join reminder due at `now`."
   @spec send_due_reminders(DateTime.t()) :: :ok
   def send_due_reminders(now \\ DateTime.utc_now()) do
-    if not GamePoller.night?(now) do
+    if not QuietHours.quiet?(now) do
       Games.list_unstarted_games()
       |> Enum.filter(&due?(&1, now))
       |> Enum.each(&remind(&1, now))

@@ -41,7 +41,7 @@ A Phoenix/Elixir bot that monitors board games on wargear.net and sends Slack no
 
 **Per-game worker pair** (two GenServers per game, both supervised under `GameSupervisor` (DynamicSupervisor)):
 
-- `Worker.GamePoller` — handles all HTTP I/O. Polls `Wargear.HTTP.History` every 20 seconds for cheap turn-change detection; fetches the full `Wargear.HTTP.ViewScreen` on a new `turnid` or for up to 10 one-minute polls after a turn change. Also dispatches async board image fetches (with exponential backoff) when a turn advances on an unfogged game. Notifies `GameManager` via cast on every successful fetch.
+- `Worker.GamePoller` — handles all HTTP I/O, at all hours. Polls `Wargear.HTTP.History` every 20 seconds for cheap turn-change detection; fetches the full `Wargear.HTTP.ViewScreen` on a new `turnid` or for up to 10 one-minute polls after a turn change. Also dispatches async board image fetches (with exponential backoff) when a turn advances on an unfogged game. Notifies `GameManager` via cast on every successful fetch.
 - `Worker.GameManager` — owns all game state. Receives fetch notifications from `GamePoller` and runs them through the `LiveGameState` pipeline. Dispatches async log re-fetches after turn advances. Stops itself on game completion (`:finish_game` cast).
 
 **`LiveGameState` pipeline** (`live_game_state.ex`):
@@ -59,7 +59,9 @@ Fogged games use `infer_deaths_from_skip` (detects eliminations from skipped pos
 - `GameLog.Parser` — parses individual log rows into typed `GameLogEvent` attrs.
 - `GameLog.Processor` — processes/upserts snapshots into `game_log_events`. Key entry points: `process_all/0`, `reprocess_unrecognized/0`, `refetch_and_process/1` (called automatically after each turn advance on unfogged games), `fill_defenders/0` (second-pass extraction of defender/territory fields).
 
-**Join reminders** (`Worker.JoinReminder`): every 2 hours, outside the `GamePoller` quiet hours, reads the join screen (`Wargear.HTTP.JoinScreen`) of each unfinished game with no recorded turns and mentions players still marked `Invited` in `:spitegear`. `games.join_checked_at` holds the last check.
+**Join reminders** (`Worker.JoinReminder`): every 2 hours, outside quiet hours, reads the join screen (`Wargear.HTTP.JoinScreen`) of each unfinished game with no recorded turns and mentions players still marked `Invited` in `:spitegear`. `games.join_checked_at` holds the last check.
+
+**Quiet hours** (`Spitegear.QuietHours`, 00:00–07:00 America/Chicago): only turn and join reminders pause; polling and all other messages continue.
 
 **Cookie management** (`Wargear.HTTP.Login`):
 - Biweekly Quantum cron job (`0 3 1,15 * *`) logs out and back in to refresh the wargear.net session cookie, stored in the `settings` table.

@@ -1,5 +1,7 @@
 defmodule Spitegear.GamesTest do
-  use Spitegear.DataCase, async: true
+  # Not async: `track_new_game` broadcasts on the shared "slack_messages" topic,
+  # which other async tests subscribe to.
+  use Spitegear.DataCase, async: false
 
   alias Spitegear.Game
   alias Spitegear.Games

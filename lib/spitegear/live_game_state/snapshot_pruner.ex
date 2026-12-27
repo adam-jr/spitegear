@@ -1,7 +1,8 @@
 defmodule Spitegear.LiveGameState.SnapshotPruner do
   @moduledoc """
   Quantum job that deletes `WargearViewScreenDb` and `WargearHistoryApiResponseDb`
-  rows older than 90 days. Runs daily at 2am.
+  rows older than 90 days, keeping each game's most recent view screen. Runs
+  daily at 2am.
   """
 
   alias Spitegear.LiveGameState.HistoryResponses

@@ -179,25 +179,35 @@ defmodule Spitegear.LiveGameState.ViewScreensTest do
   end
 
   describe "prune/1" do
-    test "deletes snapshots older than the given number of days" do
-      old = DateTime.utc_now() |> DateTime.add(-91 * 86_400) |> DateTime.truncate(:second)
+    test "deletes old snapshots but keeps the latest one of each game" do
+      days_ago = fn days ->
+        DateTime.utc_now() |> DateTime.add(-days * 86_400) |> DateTime.truncate(:second)
+      end
 
-      Repo.insert!(%WargearViewScreenDb{
-        game_id: "11111",
-        current_player_name: "adam",
-        players: [],
-        eliminated: [],
-        winners: [],
-        fogged: false,
-        inserted_at: old,
-        updated_at: old
-      })
+      insert = fn game_id, player_name, days ->
+        Repo.insert!(%WargearViewScreenDb{
+          game_id: game_id,
+          current_player_name: player_name,
+          players: [],
+          eliminated: [],
+          winners: [],
+          fogged: false,
+          inserted_at: days_ago.(days),
+          updated_at: days_ago.(days)
+        })
+      end
 
-      insert_snapshot()
+      # A game with only old snapshots, and one with a recent snapshot too.
+      insert.("11111", "adam", 200)
+      insert.("11111", "bob", 100)
+      insert.("22222", "carl", 100)
+      insert.("22222", "dana", 1)
 
       {count, _} = ViewScreens.prune(90)
-      assert count == 1
-      assert Repo.aggregate(WargearViewScreenDb, :count) == 1
+      assert count == 2
+
+      remaining = Repo.all(WargearViewScreenDb) |> Enum.map(& &1.current_player_name)
+      assert Enum.sort(remaining) == ["bob", "dana"]
     end
 
     test "leaves recent snapshots untouched" do

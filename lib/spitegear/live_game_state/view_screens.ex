@@ -64,11 +64,26 @@ defmodule Spitegear.LiveGameState.ViewScreens do
     end
   end
 
-  @doc "Deletes snapshots older than `days` days. Used by the pruning job."
+  @doc """
+  Deletes snapshots older than `days` days, always keeping the most recent
+  snapshot of each game. Used by the pruning job.
+  """
   @spec prune(pos_integer()) :: {non_neg_integer(), nil}
   def prune(days \\ 90) do
     cutoff = DateTime.utc_now() |> DateTime.add(-days * 86_400)
-    Repo.delete_all(from(v in WargearViewScreenDb, where: v.inserted_at < ^cutoff))
+
+    latest_ids =
+      from(v in WargearViewScreenDb,
+        distinct: v.game_id,
+        order_by: [asc: v.game_id, desc: v.inserted_at, desc: v.id],
+        select: v.id
+      )
+
+    Repo.delete_all(
+      from(v in WargearViewScreenDb,
+        where: v.inserted_at < ^cutoff and v.id not in subquery(latest_ids)
+      )
+    )
   end
 
   defp query_latest(game_id) do
